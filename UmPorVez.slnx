@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/UmPorVez.Api/UmPorVez.Api.csproj" />
+    <Project Path="src/UmPorVez.Application/UmPorVez.Application.csproj" />
+    <Project Path="src/UmPorVez.Domain/UmPorVez.Domain.csproj" />
+    <Project Path="src/UmPorVez.Infrastructure/UmPorVez.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UmPorVez.IntegrationTests/UmPorVez.IntegrationTests.csproj" />
+    <Project Path="tests/UmPorVez.UnitTests/UmPorVez.UnitTests.csproj" />
+  </Folder>
+</Solution>

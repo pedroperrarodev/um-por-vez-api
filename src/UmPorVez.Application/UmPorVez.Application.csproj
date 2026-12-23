@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\UmPorVez.Domain\UmPorVez.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

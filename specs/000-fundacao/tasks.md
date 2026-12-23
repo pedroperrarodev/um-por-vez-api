@@ -1,9 +1,9 @@
 # 000 — Fundação: tarefas
 
-- [ ] T1. `global.json`, `Directory.Build.props`, `Directory.Packages.props`.
-- [ ] T2. Mover o projeto da raiz para `src/UmPorVez.Api`; limpar o `weatherforecast` e o `.http`.
-- [ ] T3. Criar `Domain`, `Application`, `Infrastructure` (classlib) e os dois projetos de teste.
-- [ ] T4. Criar `UmPorVez.slnx` com os 6 projetos e as referências do plano.
+- [x] T1. `global.json`, `Directory.Build.props`, `Directory.Packages.props`.
+- [x] T2. Mover o projeto da raiz para `src/UmPorVez.Api`; limpar o `weatherforecast` e o `.http`.
+- [x] T3. Criar `Domain`, `Application`, `Infrastructure` (classlib) e os dois projetos de teste.
+- [x] T4. Criar `UmPorVez.slnx` com os 6 projetos e as referências do plano.
 - [ ] T5. `AddApplication()` e `AddInfrastructure()` vazios, registrados no `Program.cs`.
 - [ ] T6. ProblemDetails, `UseExceptionHandler`, `UseStatusCodePages`.
 - [ ] T7. OpenAPI + Scalar só em Development.
