@@ -8,7 +8,7 @@
 - [x] T6. ProblemDetails, `UseExceptionHandler`, `UseStatusCodePages`.
 - [x] T7. OpenAPI + Scalar só em Development.
 - [x] T8. `GET /health` e grupo `/v1` vazio.
-- [ ] T9. `launchSettings.json` em `0.0.0.0:5025`.
-- [ ] T10. Testes de integração dos critérios 1–5.
-- [ ] T11. `dotnet build` sem warnings e `dotnet test` verde.
+- [x] T9. `launchSettings.json` em `0.0.0.0:5025`.
+- [x] T10. Testes de integração dos critérios 1–5.
+- [x] T11. `dotnet build` sem warnings e `dotnet test` verde.
 - [ ] T12. Teste manual: `/scalar` no navegador e `/health` no celular.

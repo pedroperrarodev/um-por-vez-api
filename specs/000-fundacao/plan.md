@@ -15,7 +15,7 @@ um-por-vez-api/
     UmPorVez.Api/             Program.cs, Endpoints/HealthEndpoints.cs, Properties/launchSettings.json
   tests/
     UmPorVez.UnitTests/
-    UmPorVez.IntegrationTests/  ApiFactory.cs, HealthTests.cs, ErrorTests.cs
+    UmPorVez.IntegrationTests/  ApiFactory.cs, HealthTests.cs, DocumentationTests.cs, ErrorTests.cs
   docs/  specs/
 ```
 
@@ -56,7 +56,7 @@ MapHealthEndpoints            → GET /health (fora do /v1: é infraestrutura, n
 MapGroup("/v1")               → vazio por enquanto; specs seguintes penduram rotas aqui
 ```
 
-- `public partial class Program;` no fim, para o `WebApplicationFactory` enxergar.
+- `Program` já é público no .NET 10, então o `WebApplicationFactory` enxerga sem ajuste.
 - Sem `UseHttpsRedirection`: em dev é só HTTP (celular na rede); em produção o TLS fica no proxy/hospedagem.
 - `launchSettings.json`: um perfil `http` em `http://0.0.0.0:5025`.
 

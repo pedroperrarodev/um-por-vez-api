@@ -21,7 +21,7 @@ dotnet --version
 ```bash
 git clone https://github.com/pedroperrarodev/um-por-vez-api.git
 cd um-por-vez-api
-dotnet run --project src/UmPorVez.Api --launch-profile http
+dotnet run --project src/UmPorVez.Api
 ```
 
 A API sobe em `http://localhost:5025`. Com ela rodando, abra no navegador:
@@ -33,6 +33,18 @@ A raiz (`/`) responde 404 porque não existe rota nela.
 
 Para parar, aperte `Ctrl + C`.
 
+### Abrir no celular
+
+O celular precisa estar no mesmo Wi-Fi do computador. No Mac, descubra o IP com:
+
+```bash
+ipconfig getifaddr en0
+```
+
+No navegador do celular, abra `http://<ip>:5025/health`. Se o macOS perguntar se pode aceitar conexões, permita.
+
+Em desenvolvimento, qualquer aparelho da mesma rede consegue acessar a API. Evite rodar em Wi-Fi público.
+
 ## Comandos do dia a dia
 
 Rode na raiz do projeto.
@@ -40,8 +52,8 @@ Rode na raiz do projeto.
 | Comando | O que faz |
 |---|---|
 | `dotnet build` | Compila tudo. Qualquer aviso vira erro. |
-| `dotnet watch --project src/UmPorVez.Api --launch-profile http` | Roda e recarrega quando você salva um arquivo |
-| `dotnet test` | Roda os testes (ainda não há nenhum) |
+| `dotnet watch --project src/UmPorVez.Api` | Roda e recarrega quando você salva um arquivo |
+| `dotnet test` | Roda os testes |
 
 ## Como o projeto é dividido
 
