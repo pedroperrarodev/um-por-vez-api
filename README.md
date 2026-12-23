@@ -4,7 +4,7 @@ API do **Um por Vez**, um app de foco diário para pessoas com TDAH: mostra uma 
 
 O aplicativo (Expo / React Native) fica em outro repositório: [um-por-vez](https://github.com/pedroperrarodev/um-por-vez).
 
-> **Em construção.** Por enquanto existe só a base do projeto: a API sobe, mas ainda não tem rotas, banco nem login. O andamento está em [specs/000-fundacao/tasks.md](specs/000-fundacao/tasks.md).
+> **Em construção.** Por enquanto existe só a base do projeto e a rota `/health`. Ainda não há banco nem login. O andamento está em [specs/000-fundacao/tasks.md](specs/000-fundacao/tasks.md).
 
 ## O que você precisa
 
@@ -24,11 +24,12 @@ cd um-por-vez-api
 dotnet run --project src/UmPorVez.Api --launch-profile http
 ```
 
-A API sobe em `http://localhost:5025`. Para ver se está no ar, abra no navegador:
+A API sobe em `http://localhost:5025`. Com ela rodando, abra no navegador:
 
-<http://localhost:5025/openapi/v1.json>
+- <http://localhost:5025/health>: responde `{"status":"ok"}` se a API está no ar
+- <http://localhost:5025/scalar>: documentação das rotas, com botão para testar cada uma (só em desenvolvimento)
 
-Deve aparecer um JSON com o título `UmPorVez.Api | v1`. A raiz (`/`) responde 404, porque ainda não há rotas.
+A raiz (`/`) responde 404 porque não existe rota nela.
 
 Para parar, aperte `Ctrl + C`.
 

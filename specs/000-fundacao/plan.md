@@ -37,6 +37,7 @@ O projeto atual da raiz (`UmPorVez.Api.csproj`, `Program.cs`, `appsettings*.json
 |---|---|---|
 | `Microsoft.AspNetCore.OpenApi` | Api | Gera `/openapi/v1.json` (já existe) |
 | `Scalar.AspNetCore` | Api | Página `/scalar` |
+| `Microsoft.Extensions.DependencyInjection.Abstractions` | Application | `IServiceCollection` nos `AddXxx()` |
 | `Microsoft.AspNetCore.Mvc.Testing` | IntegrationTests | Sobe a API em memória nos testes |
 | xUnit (template `dotnet new xunit`) | testes | — |
 
