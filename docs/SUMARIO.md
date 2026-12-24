@@ -1,134 +1,132 @@
-# Um por Vez — sumário de implementação
+# Um por Vez — o caminho em 8 etapas
 
-Passo a passo curto, na ordem de fazer. Cada item aponta pro código que já existe nos planos:
+Comece por aqui. Este documento junta os planos da API e do app numa ordem só.
 
-- `T1`…`T12`: tasks da spec [000-fundacao](../specs/000-fundacao/tasks.md)
-- `Fase N`: fases da seção 9 do [MAPEAMENTO](MAPEAMENTO.md)
-- `F1`…`F27`: funcionalidades (MAPEAMENTO §1) · `P1`…`P14`: pendências (MAPEAMENTO §8)
-- `MAP §x`: seção do [MAPEAMENTO](MAPEAMENTO.md) · `APP §x`: seção do [PLANO-IMPLEMENTACAO](../../um-por-vez/docs/PLANO-IMPLEMENTACAO.md)
+**Uma numeração só:** a etapa 3 é a Fase 3 do mapeamento e será a pasta `specs/003-...`.
 
-Regra: nada é gratuito "até certo ponto" sem estar anotado na seção 13.
+| Etapa | O que passa a funcionar | Onde mexe | Depende de | Situação |
+|---|---|---|---|---|
+| **0. Fundação** | A API liga, responde e tem testes | API | nada | Falta o teste no celular |
+| **1. Banco** | A API tem onde guardar dados | API | 0 | Spec escrita, aguardando revisão |
+| **2. Login** | Criar conta, entrar, sair e continuar logado | API | 1 | A fazer |
+| **3. Tarefas** | Criar, concluir, adiar e excluir, cada um vendo só as suas | API | 2 | A fazer |
+| **4. App conectado** | O app usa conta e tarefas de verdade | App | 2 e 3 | A fazer |
+| **5. Dias** | Histórico real e virada do dia | API e app | 3 e 4 | A fazer |
+| **6. Rotinas** | Rotinas criam as tarefas do dia sozinhas | API e app | 3 e 4 | A fazer |
+| **7. Notificações** | O lembrete chega com o app fechado | API e app | 3 e 4 | A fazer |
 
----
+```text
+0 Fundação → 1 Banco → 2 Login → 3 Tarefas → 4 App conectado ─┬→ 5 Dias
+                                                              ├→ 6 Rotinas
+                                                              └→ 7 Notificações
+```
 
-## 1. Fundação da API — `Fase 0` · spec 000
+Até a 4, cada etapa precisa da anterior. Depois dela, 5, 6 e 7 podem trocar de ordem.
 
-- Fixar SDK, props e pacotes centrais — `T1`
-- Mover a API pra `src/`, limpar o template — `T2`
-- Criar Domain, Application, Infrastructure e os projetos de teste, com a solution — `T3`, `T4`
-- Registrar `AddApplication()` / `AddInfrastructure()` vazios — `T5`
-- Erros num formato só (ProblemDetails, 404/500) — `T6`
-- OpenAPI + Scalar só em Development — `T7`
-- `GET /health` e grupo `/v1` — `T8`
-- API ouvindo em `0.0.0.0:5025` pro celular — `T9`
-- Testes de integração e build sem warning — `T10`, `T11`
-- Teste manual no navegador e no celular — `T12`
+## Cada etapa
 
-## 2. Banco — `Fase 1`
+### 0. Fundação
 
-- Postgres no docker compose; EF Core + Npgsql — MAP §5 (Banco)
-- Entidades `User` e `Session`, primeira migration — MAP §3
-- Índices de usuário e sessão — MAP §3 (Banco)
+- **API:** projeto em camadas, erros num formato só, `/health`, documentação em `/scalar`, testes.
+- **Pronto quando:** `/health` abre no navegador do celular.
+- **Detalhes:** [spec](../specs/000-fundacao/spec.md) · [tarefas](../specs/000-fundacao/tasks.md)
 
-## 3. Funcionamento de acesso: geração de token e verificação — `Fase 2` · `F22`–`F25`
+### 1. Banco
 
-- Cadastro: e-mail único em minúsculas, senha ≥ 8, nome 1–60, hash com `PasswordHasher` — MAP §2.1 (Cadastro e login), MAP §4 (Validação)
-- Login: erro genérico, nunca diz se o e-mail existe — MAP §2.1
-- Gerar access token JWT de 15 min com `sub` = id do usuário; chave em User Secrets — MAP §5 (Auth, Segredos)
-- Gerar refresh token opaco de 32 bytes, guardar só o SHA-256 na `Session` — MAP §2.1 (tabela de regras)
-- Verificar o access token em toda rota protegida (`JwtBearer`) — MAP §5 (Auth)
-- Refresh: valida o hash, gira o token, empurra `ExpiresAt` pra +30 dias — MAP §2.1 (diagrama)
-- Reuso de token já girado revoga a sessão inteira — MAP §2.1
-- Logout revoga só a sessão do aparelho — MAP §4 (Autenticação)
-- `ICurrentUser` lendo o `sub` — MAP §5 (Usuário atual)
-- Rate limit `auth` (5/min) e `refresh` (10/min) com 429 + `Retry-After` — MAP §5 (Rate limit)
-- Testes: sessão expira após 30 dias ociosa (com `TimeProvider`) — MAP §9 (linha "—")
+- **API:** Postgres no Docker e as tabelas de usuário e sessão.
+- **Pronto quando:** um comando cria as tabelas e os testes gravam e leem nelas.
+- **Detalhes:** [spec](../specs/001-banco/spec.md) · [plano](../specs/001-banco/plan.md) · [tarefas](../specs/001-banco/tasks.md)
 
-## 4. Isolamento por perfil — `Fase 2`/`Fase 3` · `F26`
+### 2. Login
 
-- `UserId` sempre do token, nunca do corpo — MAP §2.1, constituição (Segurança)
-- Query filter global por usuário + soft delete — MAP §5 (Isolamento, Exclusão)
-- Recurso de outro usuário = 404 — MAP §2.1
-- Teste "usuário A não vê dado do B" — MAP §9 (linha "—")
+- **API:** cadastro, entrar, renovar a sessão e sair. Limite de tentativas contra quem tenta adivinhar senha.
+- **Regra principal:** quem usa o app continua logado; 30 dias parado, precisa entrar de novo.
+- **Pronto quando:** dá para fazer o ciclo inteiro pelo `/scalar`.
+- **Detalhes:** [mapeamento](MAPEAMENTO.md) §2.1 (regras), §4 (rotas), §5 (segurança)
 
-## 5. Serviço de notificações (infra) — `Fase 2.5` · `P13`, `P14`
+### 3. Tarefas
 
-- RabbitMQ no docker compose; MassTransit **v8** — MAP §7 (Peças, Licença)
-- Push token na `Session`: `PUT/DELETE /me/push-token` — MAP §4 (Autenticação), MAP §7
-- Tabela outbox + job que publica com `SKIP LOCKED` — MAP §7 (Peças), MAP §6 item 4
-- Worker separado: idempotência, retry com backoff, 429, dead letter — MAP §7 (Peças)
-- Recibos do Expo; `DeviceNotRegistered` limpa o token — MAP §7 (Peças)
-- `POST /dev/notify-me` pra testar a fila inteira — MAP §4 (Ainda sem tela)
-- Testes com Test Harness, Testcontainers e Expo falso — MAP §7 (Arquitetura e specs)
-- Decidir fallback local (`P13`) e licença (`P14`) antes de começar — MAP §8
+- **API:** tudo que as telas Hoje, Tarefas, Nova tarefa e Foco fazem hoje, agora no servidor.
+- **Regra principal:** um usuário nunca vê a tarefa do outro.
+- **Ainda não:** o lembrete é salvo, mas só avisa na etapa 7.
+- **Pronto quando:** dá para criar, concluir e adiar pelo `/scalar`, com dois usuários separados.
+- **Detalhes:** [mapeamento](MAPEAMENTO.md) §2.2 a §2.5 e §2.7 (regras), §4 (rotas e validação)
 
-## 6. Tarefas por usuário — `Fase 3` · `F1`–`F11`
+### 4. App conectado
 
-- CRUD com id gerado pelo app (idempotente) — MAP §4 (Tela por tela), MAP §5 (Ids)
-- `GET /today` numa chamada só, com o "agora" calculado — MAP §2.4, `P9`
-- `step`, `finish`, `defer`, `current-task` — MAP §2.3
-- Ordem da fila e feitas no fim — MAP §2.5
-- "Quando?" vira data real — MAP §2.7, MAP §3 (De/para)
-- Validação nativa (400) e 409 em dia passado — MAP §4 (Validação)
-- Lembrete grava/cancela na outbox — MAP §7, `F21`
-- Decidir reabrir tarefa (`P1`) e "toda semana" (`P5`) — MAP §8
+- **App:** telas Entrar e Cadastro, botão Sair, e as telas de tarefa usando a API no lugar da memória.
+- **Sai do app:** Google Agenda. "Restaurar exemplo" fica só em desenvolvimento.
+- **Pronto quando:** fechar e abrir o app mantém o login e as tarefas, no iOS e no Android.
+- **Detalhes:** [plano do app](../../um-por-vez/docs/PLANO-IMPLEMENTACAO.md) §2.1 a §2.4 e §2.7 (telas), §3 (riscos), §4 (conta e sessão)
 
-## 7. Gerenciamento de acesso do router para as telas (app) — `Fase 4`
+### 5. Dias
 
-- Telas `entrar` e `cadastro` fora das abas — APP §1 (Navegação)
-- `Stack.Protected`: logado vê abas, deslogado só Entrar/Cadastro — APP §4
-- Abrir o app: tem refresh salvo → refresh → abas; 401 → Entrar; sem rede → cache — APP §4
-- Voltar do Android em Entrar fecha o app — APP §4
-- Botão Sair no Eu — APP §2.7, `F25`
+- **API:** à meia-noite do usuário, guarda como foi o dia e passa o que ficou pendente para o dia seguinte. Também limpa sessões antigas.
+- **App:** a faixa da semana e os dias passados mostram dados reais.
+- **Pronto quando:** o dia vira e a pendência de ontem aparece hoje.
+- **Detalhes:** [mapeamento](MAPEAMENTO.md) §2.6 e §6 · [plano do app](../../um-por-vez/docs/PLANO-IMPLEMENTACAO.md) §2.1
 
-## 8. Cliente HTTP e sessão (app) — `Fase 4`
+### 6. Rotinas
 
-- Tokens no `expo-secure-store` — APP §4, MAP §5 (Riscos)
-- Base URL em `EXPO_PUBLIC_API_URL` (IP do Mac em dev) — APP §3 (Riscos)
-- Um único refresh em andamento; as outras chamadas esperam — APP §3 (Riscos)
-- Refresh falhou → desloga e limpa cache, sem loop — MAP §5 (Riscos)
-- Retry só em GET com backoff; mutações em fila sequencial; respeitar 429 — APP §3 (Riscos)
-- Tela Entrar trata 429 do login — APP §3 (Riscos)
-- Cache por `userId`, apagado no Sair — APP §4
+- **API:** guarda as rotinas e cria as tarefas do dia a partir delas.
+- **App:** telas Rotinas e Nova rotina usando a API, com escolha dos dias da semana.
+- **Pronto quando:** uma rotina ativa vira tarefa no dia certo, sem duplicar.
+- **Detalhes:** [mapeamento](MAPEAMENTO.md) §2.8 e §6 · [plano do app](../../um-por-vez/docs/PLANO-IMPLEMENTACAO.md) §2.5 e §2.6
 
-## 9. Telas falando com a API (app) — `Fase 4`
+### 7. Notificações
 
-- Trocar `useReducer` por `src/api.ts` + React Query — APP §3 (Ordem sugerida)
-- Coluna "Com a API" de cada tela — APP §2.1 a §2.7
-- Eu: nome do perfil (`F17`), limpar concluídas (`F18`, `P2`), seed só em dev (`F19`, `P7`), remover Google Agenda (`P10`)
+- **API:** fila de envio e um programa separado que manda os avisos.
+- **App:** pede permissão no primeiro lembrete; tocar no aviso abre a tarefa.
+- **Pronto quando:** o lembrete chega com o app fechado.
+- **Detalhes:** [mapeamento](MAPEAMENTO.md) §7 · [plano do app](../../um-por-vez/docs/PLANO-IMPLEMENTACAO.md) §5
 
-## 10. Dias e histórico — `Fase 5` · `F12`, `F13`
+## Decisões que você precisa tomar
 
-- `GET /days` e `GET /days/{date}` — MAP §4 (Tela por tela)
-- Job de fechamento do dia no fuso do usuário, grava `DayLog` — MAP §2.6, MAP §6 item 1
-- Some o `seedHistory` do app — `P8`
+Cada uma só precisa de resposta antes da etapa indicada.
 
-## 11. Rotinas — `Fase 6` · `F14`–`F16`
+| Antes da etapa | Pergunta | Sugestão | Código |
+|---|---|---|---|
+| 3 | Reabrir tarefa "3 de 3" mostra quanto? | Voltar para "2 de 3" | P1 |
+| 3 | "Limpar concluídas" apaga ou esconde? | Esconder da lista e manter no histórico | P2 |
+| 3 | O campo "Rotina" da tarefa continua, se já existe a aba Rotinas? | Tirar da tarefa; repetir fica só na aba Rotinas. Aí a P5 deixa de existir | P4, P5 |
+| 3 | Antes da etapa 5, o que acontece com a pendência de ontem? | A tela Hoje já inclui as atrasadas; senão elas somem da lista | novo |
+| 4 | O que mostrar em Rotinas e no histórico enquanto 5 e 6 não chegam? | Esconder, para não misturar exemplo com dado real | novo |
+| 4 | Conta nova começa vazia? | Sim, a tela Hoje já trata lista vazia | P12 |
+| 7 | Avisar pelo próprio celular quando estiver sem internet? | Sim, só nesse caso | P13 |
+| 7 | Qual versão do MassTransit (biblioteca da fila)? | A v8, gratuita | P14 |
 
-- CRUD por usuário — MAP §4
-- Dias da semana como lista, não texto — `P3`, APP §6
-- Job que gera as tarefas do dia, idempotente — MAP §2.8, MAP §6 item 2
-- Decidir recorrência da tarefa vs rotina — `P4`, MAP §2.9
+## Custos
 
-## 12. Notificações no app — `Fase 7` · `F21`, `F27`
+Tudo que está planejado roda de graça no seu Mac e no celular. Quatro cuidados:
 
-- Permissão só no primeiro lembrete — APP §5
-- Pegar o Expo push token e mandar pra API — APP §5
-- Canal Android "Lembretes"; tocar abre o foco — APP §5
-- Fallback local, se `P13` for aprovado — APP §5
-- Checklist de notificações — APP §7
+- **Aviso no iPhone** pelo servidor exige conta paga da Apple. No Android é gratuito.
+- **MassTransit:** a v9 é paga; usar a v8.
+- **Azure Service Bus** aparece no mapeamento como alternativa, mas é pago. Não usar.
+- **EAS Build** tem limite grátis por mês. Compilar no próprio Mac não tem.
 
-## 13. Custos (tudo gratuito)
+Colocar a API na internet ainda não está planejado.
 
-- Gratuito: .NET, Postgres e RabbitMQ em Docker local, EF Core, Scalar, xUnit, Testcontainers, MassTransit **v8**, Expo Push, Firebase (FCM) e build local (`npx expo run:android`).
-- **Mudar nos planos**: Azure Service Bus aparece como alternativa (MAP §5, Mensageria) e é pago. Tirar ou marcar como "não usar".
-- **Atenção**: push no iOS exige APNs, que precisa da conta Apple Developer paga. No gratuito, push só no Android (S25+); no iOS o fallback local (`P13`) cobre.
-- **Atenção**: MassTransit v9 é comercial (`P14`). Fixar v8.
-- **Atenção**: EAS Build tem cota grátis limitada por mês; build local não tem limite.
-- Fora dos planos hoje: hospedar a API em produção. Rodar tudo local (Mac + celular na rede) é grátis.
+## Qual documento abrir
 
-## 14. Fechamento de cada fase
+| Quero saber... | Abra |
+|---|---|
+| O que vem agora e em que ordem | este sumário |
+| O que falta na etapa atual | `tasks.md` da etapa, em `specs/` |
+| Como uma regra funciona, ou qual rota usar | [MAPEAMENTO](MAPEAMENTO.md) |
+| O que cada botão do app faz | [PLANO-IMPLEMENTACAO](../../um-por-vez/docs/PLANO-IMPLEMENTACAO.md) |
+| As regras de arquitetura e código | [constituição](../specs/constitution.md) |
 
-- Critérios da spec com teste, build sem warning, endpoint no Scalar, MAPEAMENTO atualizado — constituição (Pronto quando)
-- Checklist por botão no iOS e no Android — APP §7
-- Pendências visuais quando sobrar tempo — APP §6
+### Se encontrar um código nos outros documentos
+
+- **T1, T2...** são os passos dentro de uma etapa. Recomeçam em cada uma.
+- **P1, P2...** são dúvidas em aberto (mapeamento §8).
+- **F1, F2...** são funcionalidades do app (mapeamento §1):
+
+| Etapa | Funcionalidades |
+|---|---|
+| 2 | F22 a F25 (lado da API) |
+| 3 | F1 a F11, F18, F26 |
+| 4 | F17, F19, F20, F22 a F26 (lado do app) |
+| 5 | F12, F13 |
+| 6 | F14 a F16 |
+| 7 | F21, F27 |
