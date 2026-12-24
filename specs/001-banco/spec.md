@@ -27,6 +27,7 @@ tabelas, usuário e sessão. Ainda sem rotas: quem usa isso é a etapa de login.
 ## Fora do escopo
 
 - Cadastro, login, tokens e a regra dos 30 dias (002).
+- API rodando em container: entra depois, no mesmo `compose.yaml`.
 - Tabelas de tarefa, rotina e dias.
 - Filtro global por usuário: entra com a primeira tabela que precisa dele.
 - Tarefa atual do usuário e push token: entram com as funcionalidades que usam.

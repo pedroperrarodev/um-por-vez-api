@@ -60,7 +60,8 @@ Os do EF Core ficam na versão 10, igual ao .NET do projeto. A 11 já saiu, mas 
 
 | Decisão | Motivo |
 |---|---|
-| Postgres em `127.0.0.1:5432` | Nenhum aparelho da rede alcança o banco, só a API. |
+| Postgres em `127.0.0.1:5434` | Só este computador alcança o banco. A 5434 evita conflito com outros Postgres na 5432. |
+| Só o banco no `compose.yaml` por enquanto | A API entra depois como outro serviço do mesmo arquivo; lá dentro ela usa `db:5432`. |
 | Senha de desenvolvimento no repo (`compose.yaml` e `appsettings.Development.json`) | O banco só existe no computador do dev. Em produção, o endereço vem da variável `ConnectionStrings__Database`. |
 | Migrations aplicadas por comando, não ao subir a API | Mudança no banco é um ato consciente; com várias instâncias, evita duas migrando juntas. |
 | Domain sem atributo de EF | O mapeamento fica na Infrastructure; a regra não conhece o banco. |

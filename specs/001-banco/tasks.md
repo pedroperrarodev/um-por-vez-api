@@ -1,6 +1,6 @@
 # 001 — Banco: tarefas
 
-- [ ] T1. `compose.yaml` com Postgres, volume e porta só local.
+- [x] T1. `compose.yaml` com Postgres, volume e porta só local.
 - [ ] T2. `User` e `Session` no Domain, com teste da normalização do e-mail.
 - [ ] T3. Pacotes, `AppDbContext` e as configurações das duas tabelas.
 - [ ] T4. Endereço do banco na configuração; `AddInfrastructure` registra o banco e falha com mensagem clara se faltar.

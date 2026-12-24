@@ -14,7 +14,7 @@ evoluir um sistema assim. Fora do escopo: Google Agenda.
 
 **Notificações pelo servidor (portfólio):** o lembrete sai da API por um serviço de notificações
 próprio — outbox, fila, worker separado, retry, dead letter, idempotência (seção 7). Pra um usuário é
-overengineering assumido: o objetivo é praticar o desenho que vagas .NET pedem. Entra depois da auth.
+overengineering assumido: o objetivo é praticar o desenho que vagas .NET pedem. É a última etapa.
 
 **Multiusuário desde o início:** cada perfil tem seus próprios dados (tarefas, rotinas, dias). Nada
 é compartilhado entre contas. Sessão dura 30 dias **sem uso**; quem usa normalmente não é deslogado
@@ -296,7 +296,7 @@ Versão no prefixo: `/v1/...` (omitido nas tabelas) — mudar contrato vira `/v2
 
 | Tela / momento | Método | Rota | Corpo → resposta |
 |---|---|---|---|
-| Cadastro → Criar conta | POST | `/auth/register` | `{ name, email, password, device }` → 201 + `Tokens` (já entra logado) |
+| Cadastro → Criar conta | POST | `/auth/register` | `{ name, email, password, device, timeZone }` → 201 + `Tokens` (já entra logado) |
 | Entrar | POST | `/auth/login` | `{ email, password, device }` → `Tokens` · 401 genérico |
 | Abrir o app / access vencido | POST | `/auth/refresh` | `{ refreshToken }` → `Tokens` novos · 401 = deslogar |
 | Eu → Sair | POST | `/auth/logout` | `{ refreshToken }` → 204 (revoga a sessão deste aparelho) |
@@ -383,6 +383,7 @@ Versão no prefixo: `/v1/...` (omitido nas tabelas) — mudar contrato vira `/v2
 | `email` | formato válido, ≤ 254, único (409 se já existe no register) |
 | `password` | ≥ 8 caracteres, ≤ 128 |
 | nome do usuário | 1–60 |
+| `timeZone` | fuso do aparelho, enviado pelo app sem perguntar (ex.: `America/Sao_Paulo`); fuso desconhecido = 400 |
 | `title` / `name` | 1–200, sem só espaço |
 | `total` | 1–20 ou ausente |
 | `time` | `HH:mm` válido |
@@ -519,9 +520,8 @@ v8 fixada em `Directory.Packages.props`. Se virar problema: Wolverine ou `Rabbit
   contrato de mensagens compartilhado). **Muda a tabela da constituição** — atualizar quando a fatia for escrita.
 - Testes: MassTransit Test Harness pro consumidor; Testcontainers com RabbitMQ na integração; Expo
   simulado com `HttpMessageHandler` falso (nunca chamar o Expo de verdade no teste).
-- Ordem: **depois da 002 (auth)**, porque precisa de sessão pra guardar o token. Primeiro a infra com
-  `POST /dev/notify-me` (fila, worker, retry, dead letter, recibos); os lembretes de tarefa ligam quando
-  as tarefas existirem (fase 3).
+- Ordem: **última etapa (007)**, com tarefas e app já conectados. Primeiro a infra com
+  `POST /dev/notify-me` (fila, worker, retry, dead letter, recibos); depois os lembretes de tarefa.
 
 ---
 
@@ -555,10 +555,9 @@ Um detalhe de cada vez: cada fase termina com a API rodando, testada e documenta
 | 0 | Limpar template (`weatherforecast`), estrutura de pastas/projetos, `/health`, Scalar, ProblemDetails, versionamento `/v1` | Pipeline, middleware, `Program.cs`, DI |
 | 1 | EF Core + Postgres (docker compose), `User` + `Session`, primeira migration | DbContext, migrations, configuração de entidade |
 | 2 | **Auth**: register, login, refresh com rotação e janela de 30 dias, logout, `ICurrentUser`, rate limit de auth | JwtBearer, `PasswordHasher`, `TimeProvider`, rate limiter |
-| 2.5 | **Notificações (infra)**: RabbitMQ no docker compose, worker separado, outbox, `PUT/DELETE /me/push-token`, `POST /dev/notify-me`, retry + backoff, dead letter, idempotência, recibos do Expo | Worker Service, MassTransit, outbox, `SKIP LOCKED`, `HttpClient` resiliente |
-| 3 | Tarefas por usuário: `GET /today`, CRUD, `step/finish/defer`, `current-task`, filtro global por usuário, validação, lembrete grava/cancela na outbox | `MapGroup`, `TypedResults`, query filters, validação nativa |
+| 3 | Tarefas por usuário: `GET /today`, CRUD, `step/finish/defer`, `current-task`, filtro global por usuário, validação | `MapGroup`, `TypedResults`, query filters, validação nativa |
 | 4 | App: telas Entrar/Cadastro, `expo-secure-store`, cliente HTTP com refresh único, React Query, Sair no Eu | — (lado app) |
 | 5 | Dias: `GET /days`, `GET /days/{date}`, job de fechamento + `DayLog` | `BackgroundService`, fuso horário |
 | 6 | Rotinas: CRUD por usuário + job que gera tarefas | `jsonb`, idempotência |
-| 7 | App: registrar push token, tocar na notificação abre a tarefa, fallback local (se confirmado) | — (lado app) |
+| 7 | **Notificações**. API: RabbitMQ no docker compose, worker separado, outbox, `PUT/DELETE /me/push-token`, `POST /dev/notify-me`, retry + backoff, dead letter, idempotência, recibos do Expo, lembrete grava/cancela na outbox. App: registrar push token, tocar na notificação abre a tarefa, fallback local (se confirmado) | Worker Service, MassTransit, outbox, `SKIP LOCKED`, `HttpClient` resiliente |
 | — | Rate limit `api`, testes de integração (inclusive "usuário A não vê dado do B" e "sessão expira após 30 dias ociosa") | Vão junto de cada fase, não no fim |
